@@ -1,0 +1,752 @@
+openapi: 3.0.3
+info:
+  title: CodexPetra HR Interview Preparation Portal API
+  version: 1.0.0
+  description: Public REST API powering hr.codexpetra.com. Features multi-profile
+    answer versions (Fresher, Experienced, Technical, Simple English, Professional,
+    Internship), taxonomies, companies, and anonymous search tracking.
+paths:
+  /api/analytics/pageview/:
+    post:
+      operationId: analytics_pageview_create
+      description: Log an anonymous page view.
+      tags:
+      - analytics
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PageViewLogRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PageViewLogRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PageViewLogRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PageViewLog'
+          description: ''
+  /api/analytics/search/:
+    post:
+      operationId: analytics_search_create
+      description: Log an anonymous search query for query volume analysis.
+      tags:
+      - analytics
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchLogRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SearchLogRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SearchLogRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchLog'
+          description: ''
+  /api/categories/:
+    get:
+      operationId: categories_list
+      description: List of all question categories with published question counts.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - categories
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: ''
+  /api/companies/:
+    get:
+      operationId: companies_list
+      description: List of companies with published candidate-reported questions.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - companies
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Company'
+          description: ''
+  /api/questions/:
+    get:
+      operationId: questions_list
+      description: |-
+        Public listing of published HR interview questions.
+        Filters: category (slug), role (slug), company (slug), featured (bool), is_star_method (bool), is_common (bool), search (keyword).
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: query
+        name: company
+        schema:
+          type: string
+      - in: query
+        name: featured
+        schema:
+          type: boolean
+      - in: query
+        name: is_common
+        schema:
+          type: boolean
+      - in: query
+        name: is_star_method
+        schema:
+          type: boolean
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: query
+        name: role
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - questions
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedQuestionListList'
+          description: ''
+  /api/questions/{slug}/:
+    get:
+      operationId: questions_retrieve
+      description: |-
+        Public detail of a published question by slug.
+        Returns all 6 published answer versions and related questions.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - questions
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuestionDetail'
+          description: ''
+  /api/roles/:
+    get:
+      operationId: roles_list
+      description: Returns the list of the 7 core roles, with counts of published
+        questions.
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - roles
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Role'
+          description: ''
+  /api/sitemap/:
+    get:
+      operationId: sitemap_retrieve
+      description: Returns list of all published slugs for SSG pre-rendering and sitemap
+        generation.
+      tags:
+      - sitemap
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SitemapResponse'
+          description: ''
+components:
+  schemas:
+    AnswerVersionPublic:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        profile:
+          allOf:
+          - $ref: '#/components/schemas/ProfileEnum'
+          description: |-
+            The target persona profile for this response.
+
+            * `fresher` - Fresher
+            * `experienced` - Experienced
+            * `technical` - Technical
+            * `simple` - Simple English
+            * `professional` - Professional
+            * `internship` - Internship
+        profile_label:
+          type: string
+          readOnly: true
+        sample_response:
+          type: string
+          description: Realistic, natural, conversational response tailored to Indian
+            hiring standards.
+        situation:
+          type: string
+          description: 'STAR: Situation context'
+        task:
+          type: string
+          description: 'STAR: Task or objective'
+        action:
+          type: string
+          description: 'STAR: Specific action taken'
+        result:
+          type: string
+          description: 'STAR: Measurable result or lesson learned'
+        key_points:
+          description: List of key points candidates should touch upon.
+        why_it_works:
+          type: string
+          description: The rationale and recruiter psychology behind this answer structure.
+        common_mistakes:
+          description: List of red flags and common mistakes candidates make.
+        personalization_tips:
+          type: string
+          description: Guidance on substituting company names, personal achievements,
+            or tech stacks.
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - id
+      - personalization_tips
+      - profile
+      - profile_label
+      - sample_response
+      - updated_at
+      - why_it_works
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 120
+        slug:
+          type: string
+          maxLength: 150
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        question_count:
+          type: integer
+          readOnly: true
+          default: 0
+      required:
+      - id
+      - name
+      - question_count
+      - slug
+    Company:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          maxLength: 150
+        slug:
+          type: string
+          maxLength: 180
+          pattern: ^[-a-zA-Z0-9_]+$
+        company_type:
+          type: integer
+          nullable: true
+        company_type_name:
+          type: string
+          readOnly: true
+          default: ''
+        logo_url:
+          description: Public logo image URL or CDN link
+          oneOf:
+          - type: string
+            format: uri
+            maxLength: 200
+          - type: string
+            maxLength: 0
+        description:
+          type: string
+        question_count:
+          type: integer
+          readOnly: true
+          default: 0
+      required:
+      - company_type_name
+      - id
+      - name
+      - question_count
+      - slug
+    PageViewLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        path:
+          type: string
+          maxLength: 500
+        question_slug:
+          type: string
+          maxLength: 255
+        role_slug:
+          type: string
+          maxLength: 120
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - path
+    PageViewLogRequest:
+      type: object
+      properties:
+        path:
+          type: string
+          minLength: 1
+          maxLength: 500
+        question_slug:
+          type: string
+          maxLength: 255
+        role_slug:
+          type: string
+          maxLength: 120
+      required:
+      - path
+    PaginatedQuestionListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuestionList'
+    ProfileEnum:
+      enum:
+      - fresher
+      - experienced
+      - technical
+      - simple
+      - professional
+      - internship
+      type: string
+      description: |-
+        * `fresher` - Fresher
+        * `experienced` - Experienced
+        * `technical` - Technical
+        * `simple` - Simple English
+        * `professional` - Professional
+        * `internship` - Internship
+    QuestionDetail:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        text:
+          type: string
+          description: The exact HR question text
+          maxLength: 500
+        slug:
+          type: string
+          description: SEO-friendly URL slug (e.g., 'tell-me-about-yourself')
+          maxLength: 550
+          pattern: ^[-a-zA-Z0-9_]+$
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Category'
+          readOnly: true
+        role_name:
+          type: string
+          readOnly: true
+        role_slug:
+          type: string
+          readOnly: true
+        company:
+          allOf:
+          - $ref: '#/components/schemas/Company'
+          readOnly: true
+        is_common:
+          type: boolean
+          readOnly: true
+        candidate_reported_label:
+          type: string
+          readOnly: true
+        is_star_method:
+          type: boolean
+          description: Whether this question is structured for the STAR answering
+            method.
+        is_featured:
+          type: boolean
+          description: Featured on homepage quick-start cards.
+        answer_versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/AnswerVersionPublic'
+          readOnly: true
+        related_questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/RelatedQuestion'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - answer_versions
+      - candidate_reported_label
+      - category
+      - company
+      - created_at
+      - id
+      - is_common
+      - related_questions
+      - role_name
+      - role_slug
+      - slug
+      - text
+      - updated_at
+    QuestionList:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        text:
+          type: string
+          description: The exact HR question text
+          maxLength: 500
+        slug:
+          type: string
+          description: SEO-friendly URL slug (e.g., 'tell-me-about-yourself')
+          maxLength: 550
+          pattern: ^[-a-zA-Z0-9_]+$
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Category'
+          readOnly: true
+        role_name:
+          type: string
+          readOnly: true
+        role_slug:
+          type: string
+          readOnly: true
+        company_name:
+          type: string
+          readOnly: true
+        company_slug:
+          type: string
+          readOnly: true
+        is_common:
+          type: boolean
+          readOnly: true
+        candidate_reported_label:
+          type: string
+          readOnly: true
+        is_star_method:
+          type: boolean
+          description: Whether this question is structured for the STAR answering
+            method.
+        is_featured:
+          type: boolean
+          description: Featured on homepage quick-start cards.
+        available_profiles:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - available_profiles
+      - candidate_reported_label
+      - category
+      - company_name
+      - company_slug
+      - created_at
+      - id
+      - is_common
+      - role_name
+      - role_slug
+      - slug
+      - text
+    RelatedQuestion:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        text:
+          type: string
+          description: The exact HR question text
+          maxLength: 500
+        slug:
+          type: string
+          description: SEO-friendly URL slug (e.g., 'tell-me-about-yourself')
+          maxLength: 550
+          pattern: ^[-a-zA-Z0-9_]+$
+        category_name:
+          type: string
+          readOnly: true
+        company_name:
+          type: string
+          readOnly: true
+        is_star_method:
+          type: boolean
+          description: Whether this question is structured for the STAR answering
+            method.
+        candidate_reported_label:
+          type: string
+          readOnly: true
+      required:
+      - candidate_reported_label
+      - category_name
+      - company_name
+      - id
+      - slug
+      - text
+    Role:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        name:
+          type: string
+          description: Human-readable role title.
+          maxLength: 100
+        slug:
+          type: string
+          description: SEO-friendly URL identifier.
+          maxLength: 120
+          pattern: ^[-a-zA-Z0-9_]+$
+        description:
+          type: string
+          description: Brief description for role landing page.
+        order:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+          description: Display order in filters.
+        question_count:
+          type: integer
+          readOnly: true
+          default: 0
+      required:
+      - id
+      - name
+      - question_count
+      - slug
+    SearchLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        query:
+          type: string
+          maxLength: 255
+        results_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - query
+    SearchLogRequest:
+      type: object
+      properties:
+        query:
+          type: string
+          minLength: 1
+          maxLength: 255
+        results_count:
+          type: integer
+          maximum: 9223372036854775807
+          minimum: 0
+          format: int64
+      required:
+      - query
+    SitemapQuestionItem:
+      type: object
+      properties:
+        slug:
+          type: string
+        updated_at:
+          type: string
+          format: date-time
+      required:
+      - slug
+      - updated_at
+    SitemapResponse:
+      type: object
+      properties:
+        questions:
+          type: array
+          items:
+            $ref: '#/components/schemas/SitemapQuestionItem'
+        categories:
+          type: array
+          items:
+            type: string
+        roles:
+          type: array
+          items:
+            type: string
+        companies:
+          type: array
+          items:
+            type: string
+      required:
+      - categories
+      - companies
+      - questions
+      - roles
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid

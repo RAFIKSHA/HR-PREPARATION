@@ -1,0 +1,308 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background-color: #F8FAFC;
+  color: #0F172A;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+code, pre, .font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* =========================================================================
+   CODEXPETRA OFFICIAL ANIMATIONS, SCREEN TRANSITIONS & GRID OVERLAY
+   ========================================================================= */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes gradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.35s ease-out both;
+}
+
+.animate-slide-up {
+  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-scale-in {
+  animation: scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Hero subtle 14px x 24px grid overlay from codexpetra.com */
+.bg-cx-grid {
+  background-image: linear-gradient(to right, rgba(128, 128, 128, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(128, 128, 128, 0.06) 1px, transparent 1px);
+  background-size: 14px 24px;
+  mask-image: radial-gradient(ellipse 65% 55% at 50% 0%, #000 70%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 65% 55% at 50% 0%, #000 70%, transparent 100%);
+}
+
+html[data-theme="obsidian"] .bg-cx-grid,
+html.theme-obsidian .bg-cx-grid {
+  background-image: linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+}
+
+/* Official codexpetra.com headline gradient (blue -> fuchsia -> orange) */
+.text-cx-hero-gradient {
+  background: linear-gradient(90deg, #3b82f6 0%, #d946ef 50%, #f97316 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: gradientFlow 6s ease infinite;
+}
+
+/* Official codexpetra.com primary CTA gradient */
+.btn-cx-primary {
+  background: linear-gradient(90deg, #4f46e5 0%, #9333ea 100%);
+  box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.25);
+  transition: all 0.2s ease;
+}
+
+.btn-cx-primary:hover {
+  background: linear-gradient(90deg, #4338ca 0%, #7e22ce 100%);
+  box-shadow: 0 14px 28px -5px rgba(99, 102, 241, 0.35);
+  transform: translateY(-1px);
+}
+
+/* =========================================================================
+   CODEXPETRA 3-MODE APPEARANCE THEMES (MATCHING codexpetra.com)
+   1. Obsidian Black (AMOLED Jet Black & Neon Focus)
+   2. Crisp White (Clean Slate & Pure High Contrast)
+   3. Warm Study Mode (Parchment Sepia & Eye-Care Calm)
+   ========================================================================= */
+
+/* 1. OBSIDIAN BLACK MODE */
+html[data-theme="obsidian"],
+html.theme-obsidian {
+  color-scheme: dark;
+}
+
+html[data-theme="obsidian"] body,
+html.theme-obsidian body {
+  background-color: #020204;
+  color: #F8FAFC;
+}
+
+html[data-theme="obsidian"] ::-webkit-scrollbar-track,
+html.theme-obsidian ::-webkit-scrollbar-track {
+  background: #050609;
+}
+html[data-theme="obsidian"] ::-webkit-scrollbar-thumb,
+html.theme-obsidian ::-webkit-scrollbar-thumb {
+  background: #1E293B;
+}
+
+html[data-theme="obsidian"] .bg-white,
+html.theme-obsidian .bg-white {
+  background-color: #08090E !important;
+  color: #F8FAFC;
+}
+
+html[data-theme="obsidian"] .bg-slate-50,
+html.theme-obsidian .bg-slate-50 {
+  background-color: #050609 !important;
+}
+
+html[data-theme="obsidian"] .bg-slate-100,
+html.theme-obsidian .bg-slate-100 {
+  background-color: #0D0E15 !important;
+}
+
+html[data-theme="obsidian"] .text-slate-800,
+html[data-theme="obsidian"] .text-slate-900,
+html[data-theme="obsidian"] .text-brand-navy,
+html.theme-obsidian .text-slate-800,
+html.theme-obsidian .text-slate-900,
+html.theme-obsidian .text-brand-navy {
+  color: #F8FAFC !important;
+}
+
+html[data-theme="obsidian"] .text-slate-700,
+html[data-theme="obsidian"] .text-slate-600,
+html.theme-obsidian .text-slate-700,
+html.theme-obsidian .text-slate-600 {
+  color: #CBD5E1 !important;
+}
+
+html[data-theme="obsidian"] .text-slate-500,
+html[data-theme="obsidian"] .text-slate-400,
+html.theme-obsidian .text-slate-500,
+html.theme-obsidian .text-slate-400 {
+  color: #94A3B8 !important;
+}
+
+html[data-theme="obsidian"] .border-slate-200,
+html[data-theme="obsidian"] .border-slate-100,
+html[data-theme="obsidian"] .border-brand-purple-border,
+html.theme-obsidian .border-slate-200,
+html.theme-obsidian .border-slate-100,
+html.theme-obsidian .border-brand-purple-border {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html[data-theme="obsidian"] .bg-purple-50,
+html[data-theme="obsidian"] .bg-brand-purple-light,
+html.theme-obsidian .bg-purple-50,
+html.theme-obsidian .bg-brand-purple-light {
+  background-color: rgba(124, 58, 237, 0.16) !important;
+}
+
+/* 3. WARM STUDY MODE (Parchment Sepia matching codexpetra.com) */
+html[data-theme="warm"],
+html.theme-warm {
+  color-scheme: light;
+}
+
+html[data-theme="warm"] body,
+html.theme-warm body {
+  background-color: #FAF6EE;
+  color: #261E16;
+}
+
+html[data-theme="warm"] ::-webkit-scrollbar-track,
+html.theme-warm ::-webkit-scrollbar-track {
+  background: #F4EEDF;
+}
+html[data-theme="warm"] ::-webkit-scrollbar-thumb,
+html.theme-warm ::-webkit-scrollbar-thumb {
+  background: rgba(180, 150, 110, 0.45);
+}
+
+html[data-theme="warm"] .bg-white,
+html.theme-warm .bg-white {
+  background-color: #FFFDF9 !important;
+  color: #261E16;
+}
+
+html[data-theme="warm"] .bg-slate-50,
+html.theme-warm .bg-slate-50 {
+  background-color: #FAF6EE !important;
+}
+
+html[data-theme="warm"] .bg-slate-100,
+html.theme-warm .bg-slate-100 {
+  background-color: #F4EEDF !important;
+}
+
+html[data-theme="warm"] .text-slate-800,
+html[data-theme="warm"] .text-slate-900,
+html[data-theme="warm"] .text-brand-navy,
+html.theme-warm .text-slate-800,
+html.theme-warm .text-slate-900,
+html.theme-warm .text-brand-navy {
+  color: #261E16 !important;
+}
+
+html[data-theme="warm"] .text-slate-700,
+html[data-theme="warm"] .text-slate-600,
+html.theme-warm .text-slate-700,
+html.theme-warm .text-slate-600 {
+  color: #4A3E31 !important;
+}
+
+html[data-theme="warm"] .text-slate-500,
+html[data-theme="warm"] .text-slate-400,
+html.theme-warm .text-slate-500,
+html.theme-warm .text-slate-400 {
+  color: #7C6E5E !important;
+}
+
+html[data-theme="warm"] .border-slate-200,
+html[data-theme="warm"] .border-slate-100,
+html[data-theme="warm"] .border-brand-purple-border,
+html.theme-warm .border-slate-200,
+html.theme-warm .border-slate-100,
+html.theme-warm .border-brand-purple-border {
+  border-color: #E6DCCB !important;
+}
+
+html[data-theme="warm"] .bg-purple-50,
+html[data-theme="warm"] .bg-brand-purple-light,
+html.theme-warm .bg-purple-50,
+html.theme-warm .bg-brand-purple-light {
+  background-color: rgba(124, 58, 237, 0.08) !important;
+}
+
+/* CodexPetra Signature 3-Color Ribbon Gradients */
+.bg-cx-gradient {
+  background: linear-gradient(135deg, #00A3FF 0%, #7C3AED 50%, #FF7A00 100%);
+}
+
+.bg-cx-flow {
+  background: linear-gradient(135deg, #00A3FF 0%, #D946EF 35%, #7C3AED 65%, #FF7A00 100%);
+  background-size: 300% 300%;
+  animation: gradientFlow 8s ease infinite;
+}
+
+.text-cx-gradient {
+  background: linear-gradient(135deg, #00A3FF 0%, #7C3AED 50%, #FF7A00 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
