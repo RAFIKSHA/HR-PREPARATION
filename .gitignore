@@ -1,9 +1,45 @@
+# Python & Django
 .venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+db.sqlite3
+*.sqlite3
+*.sqlite3-journal
+*.db
+staticfiles/
+hr-backend/staticfiles/
+media/
+hr-backend/media/
+
+# Node, Vite & Vercel
 node_modules/
+hr-frontend/node_modules/
 dist/
+hr-frontend/dist/
+.vercel/
+hr-frontend/.vercel/
+*.tsbuildinfo
+
+# Environment & Secrets (keep examples)
 .env
 .env.*
 !.env.example
-db.sqlite3
-__pycache__/
-*.pyc
+!hr-backend/.env.example
+!hr-frontend/.env.example
+
+# Logs & OS / IDE
+*.log
+npm-debug.log*
+yarn-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

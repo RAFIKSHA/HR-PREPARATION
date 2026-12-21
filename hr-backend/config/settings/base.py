@@ -16,11 +16,20 @@ SECRET_KEY = os.getenv("SECRET_KEY", "insecure-dev-key-codexpetra-hr")
 
 DEBUG = False
 
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
-    if host.strip()
+_raw_hosts = os.getenv("ALLOWED_HOSTS") or os.getenv("DJANGO_ALLOWED_HOSTS") or ""
+_default_hosts = [
+    "localhost",
+    "127.0.0.1",
+    "testserver",
+    ".onrender.com",
+    "hr.codexpetra.com",
+    "api-hr.codexpetra.com",
 ]
+ALLOWED_HOSTS = list(
+    dict.fromkeys(
+        [host.strip() for host in _raw_hosts.split(",") if host.strip()] + _default_hosts
+    )
+)
 
 # Application definition
 DJANGO_APPS = [
@@ -85,11 +94,13 @@ ASGI_APPLICATION = "config.asgi.application"
 # Database: Supabase PostgreSQL (via standard psycopg) or fallback to local SQLite
 DATABASE_URL = os.getenv("DATABASE_URL")
 if DATABASE_URL:
+    _is_postgres = DATABASE_URL.startswith(("postgres://", "postgresql://"))
     DATABASES = {
         "default": dj_database_url.config(
             default=DATABASE_URL,
             conn_max_age=600,
             conn_health_checks=True,
+            ssl_require=_is_postgres and not os.getenv("DEBUG", "False").lower() == "true",
         )
     }
 else:
@@ -117,19 +128,35 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 STATIC_URL = "/static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # CORS Configuration
 CORS_ALLOW_ALL_ORIGINS = False
-CORS_ALLOWED_ORIGINS = [
-    origin.strip()
-    for origin in os.getenv(
-        "CORS_ALLOWED_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173,https://hr.codexpetra.com",
-    ).split(",")
-    if origin.strip()
+_raw_cors = os.getenv("CORS_ALLOWED_ORIGINS", "")
+CORS_ALLOWED_ORIGINS = list(
+    dict.fromkeys(
+        [origin.strip() for origin in _raw_cors.split(",") if origin.strip()]
+        + [
+            "http://localhost:5173",
+            "http://127.0.0.1:5173",
+            "http://localhost:4173",
+            "http://127.0.0.1:4173",
+            "https://hr.codexpetra.com",
+            "https://www.hr.codexpetra.com",
+        ]
+    )
+)
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^https://.*\.vercel\.app$",
 ]
 CORS_ALLOW_CREDENTIALS = False
 
