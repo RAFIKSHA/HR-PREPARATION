@@ -8,8 +8,13 @@ export function generateSitemapXml(
   const now = new Date().toISOString().split('T')[0];
 
   const staticUrls = [
-    { loc: `${base}/`, priority: '1.0', changefreq: 'daily' },
-    { loc: `${base}/search`, priority: '0.8', changefreq: 'weekly' },
+    { loc: `${base}/`, priority: '1.0', changefreq: 'daily', lastmod: now },
+    { loc: `${base}/companies`, priority: '0.95', changefreq: 'weekly', lastmod: now },
+    { loc: `${base}/academy`, priority: '0.95', changefreq: 'weekly', lastmod: now },
+    { loc: `${base}/mock-interview`, priority: '0.95', changefreq: 'weekly', lastmod: now },
+    { loc: `${base}/dashboard`, priority: '0.85', changefreq: 'weekly', lastmod: now },
+    { loc: `${base}/search`, priority: '0.8', changefreq: 'weekly', lastmod: now },
+    { loc: `${base}/privacy`, priority: '0.5', changefreq: 'monthly', lastmod: now },
   ];
 
   const roleUrls = data.roles.map((slug) => ({
